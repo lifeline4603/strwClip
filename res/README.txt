@@ -16,7 +16,7 @@ START
   2. It lives in the tray: the play-button icon. There is no main window.
   3. Alt+F9 saves the last 30 s, Alt+F10 the last 2 min. Settings can add more hotkeys.
      Alt+F8 marks a moment: it shows as a flag in the clip editor.
-     Discord on the save card makes a small copy: then press Ctrl+V in Discord (AMD only).
+     Discord on the save card makes a small copy: then press Ctrl+V in Discord.
      Clips go to Videos\strwClip.
 
   Click the tray icon for the menu: save, clip library, open the clips folder, settings, pause, quit.
@@ -40,7 +40,7 @@ SETTINGS
 CLIP EDITOR (optional add-on, pick it in the installer)
   Click Edit on the save card. Set the start and end, change each audio track's volume,
   then Save copy (name_edit.mp4) or Replace original (the original goes to the Recycle Bin).
-  Cuts are frame-exact and tracks stay separate. Needs an AMD GPU for now.
+  Cuts are frame-exact and tracks stay separate.
   Keys: Space plays, Left / Right one frame (Shift: 1 s), I / O set start / end.
 
 PRIVACY

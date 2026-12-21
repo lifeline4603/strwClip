@@ -14,4 +14,7 @@ public:
     virtual const char* name() const = 0;
 };
 
+std::unique_ptr<VideoDecoder> makeD3D11Decoder();
+bool canTranscode();
+
 std::unique_ptr<VideoDecoder> createDecoder(ID3D11Device* device, bool h264, int width, int height, int outW, int outH);

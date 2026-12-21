@@ -129,7 +129,7 @@ bool encodeVideo(Mp4Reader& rd, ID3D11Device* dev, const Plan& p, double bps, bo
                  const std::function<bool(float)>& tick, std::string& error) {
     const auto& v = rd.video();
     auto dec = createDecoder(dev, v.h264, v.width, v.height, p.w, p.h);
-    if (!dec) { error = "this GPU can't decode the clip (needs an AMD GPU for now)"; return false; }
+    if (!dec) { error = "this GPU can't decode the clip"; return false; }
     Config cfg;
     cfg.codec = h264 ? Config::H264 : Config::HEVC;
     cfg.outWidth = p.w; cfg.outHeight = p.h;
@@ -162,13 +162,7 @@ bool encodeVideo(Mp4Reader& rd, ID3D11Device* dev, const Plan& p, double bps, bo
 }
 }
 
-bool canCompress() {
-    static const bool ok = [] {
-        HMODULE m = LoadLibraryExW(L"amfrt64.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
-        return m != nullptr;
-    }();
-    return ok;
-}
+bool canCompress() { return canTranscode(); }
 
 bool compressClip(const std::wstring& src, const std::wstring& dst, const CompressOptions& o,
                   const std::function<bool(float)>& tick, CompressResult& r) {

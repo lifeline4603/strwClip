@@ -31,7 +31,7 @@ add_executable(strwclip WIN32
   src/library.cpp
   src/update.cpp
   src/updwarn.cpp
-  src/decoder.cpp
+  src/decoder.cpp src/decoder_d3d11.cpp
   src/mp4read.cpp
   src/compress.cpp
   src/clipjobs.cpp
@@ -51,7 +51,7 @@ endif()
 add_executable(strwclip-edit WIN32
   src/editor.cpp
   src/mp4read.cpp
-  src/decoder.cpp
+  src/decoder.cpp src/decoder_d3d11.cpp
   src/aacdec.cpp
   src/aac.cpp
   src/mp4.cpp

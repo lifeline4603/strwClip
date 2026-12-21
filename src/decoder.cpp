@@ -8,6 +8,8 @@
 
 #include "decoder.h"
 
+#include <dxgi.h>
+
 #include <cstdio>
 #include <cstring>
 
@@ -142,8 +144,23 @@ void AmfDecoder::shutdown() {
 
 }
 
+static bool isAmd(ID3D11Device* device) {
+    IDXGIDevice* d = nullptr;
+    IDXGIAdapter* a = nullptr;
+    DXGI_ADAPTER_DESC desc{};
+    if (SUCCEEDED(device->QueryInterface(__uuidof(IDXGIDevice), (void**)&d))) {
+        if (SUCCEEDED(d->GetAdapter(&a))) { a->GetDesc(&desc); a->Release(); }
+        d->Release();
+    }
+    return desc.VendorId == 0x1002;
+}
+
 std::unique_ptr<VideoDecoder> createDecoder(ID3D11Device* device, bool h264, int width, int height, int outW, int outH) {
-    auto d = std::make_unique<AmfDecoder>();
+    if (isAmd(device)) {
+        auto amf = std::make_unique<AmfDecoder>();
+        if (amf->init(device, h264, width, height, outW, outH)) return amf;
+    }
+    auto d = makeD3D11Decoder();
     if (d->init(device, h264, width, height, outW, outH)) return d;
     return nullptr;
 }

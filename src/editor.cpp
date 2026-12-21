@@ -208,6 +208,25 @@ std::vector<std::pair<size_t, size_t>> nalUnits(const std::vector<uint8_t>& d) {
     return out;
 }
 
+bool sameParamSets(std::vector<std::vector<uint8_t>> a, std::vector<std::vector<uint8_t>> b, bool h264) {
+    if (a.size() != b.size()) return false;
+    auto clean = [&](std::vector<uint8_t>& n) {
+        std::vector<uint8_t> d;
+        for (size_t i = 0, zeros = 0; i < n.size(); ++i) {
+            if (zeros >= 2 && n[i] == 3) { zeros = 0; continue; }
+            zeros = n[i] ? 0 : zeros + 1;
+            d.push_back(n[i]);
+        }
+        const int t = d.empty() ? -1 : h264 ? d[0] & 31 : d[0] >> 1 & 63;
+        const size_t level = h264 ? (t == 7 ? 3 : 0) : t == 32 ? 17 : t == 33 ? 14 : 0;
+        if (level && level < d.size()) d[level] = 0;
+        n = d;
+    };
+    for (auto& n : a) clean(n);
+    for (auto& n : b) clean(n);
+    return a == b;
+}
+
 void runExport(ExportJob& job) {
     Mp4Reader rd;
     if (!rd.open(job.src, job.error)) return;
@@ -222,7 +241,8 @@ void runExport(ExportJob& job) {
     const int64_t frameA = rd.frameOf(A);
 
     std::vector<Packet> head;
-    if (N > A) {
+    while (N > A) {
+        head.clear();
         job.reencodedHead = true;
         ID3D11Device* dev = nullptr;
         if (FAILED(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT,
@@ -246,7 +266,7 @@ void runExport(ExportJob& job) {
                 ID3D11Texture2D* tex = dec->decode(au, i >= A);
                 if (i < A) continue;
                 if (!tex) { job.error = "a frame didn't decode"; break; }
-                enc->encode(tex, (UINT)v.width, (UINT)v.height, rd.frameOf(i) - frameA, sink);
+                if (!enc->encode(tex, (UINT)v.width, (UINT)v.height, rd.frameOf(i) - frameA, sink)) { job.error = "a frame didn't encode"; break; }
                 job.progress = 0.3f * (float)(i - G + 1) / (float)(N - G);
             }
             enc->flush(sink);
@@ -263,7 +283,9 @@ void runExport(ExportJob& job) {
             bool isPs = v.h264 ? (t == 7 || t == 8) : (t >= 32 && t <= 34);
             if (isPs) ps.emplace_back(d.begin() + (ptrdiff_t)o, d.begin() + (ptrdiff_t)(o + l));
         }
-        if (ps != v.paramSets) printf("[edit] warning: re-encoded parameter sets differ from the clip's (%zu vs %zu)\n", ps.size(), v.paramSets.size());
+        if (N > B || sameParamSets(ps, v.paramSets, v.h264)) break;
+        printf("[edit] the encoder's headers differ from the clip's: re-encoding the whole cut\n");
+        N = B + 1;
     }
 
     std::vector<Mp4VideoSample> meta;
@@ -547,7 +569,7 @@ bool EditorWindow::load(const std::wstring& path) {
     pw_ = std::min(v.width, 1280) & ~1;
     ph_ = (int)((int64_t)v.height * pw_ / v.width) & ~1;
     dec_ = createDecoder(dev_, v.h264, v.width, v.height, pw_, ph_);
-    if (!dec_) { loadError_ = "this GPU can't decode the clip (the editor needs an AMD GPU for now)"; rd_.close(); invalidate(); return false; }
+    if (!dec_) { loadError_ = "this GPU can't decode the clip"; rd_.close(); invalidate(); return false; }
     D3D11_TEXTURE2D_DESC sd{};
     sd.Width = (UINT)pw_; sd.Height = (UINT)ph_; sd.MipLevels = 1; sd.ArraySize = 1;
     sd.Format = DXGI_FORMAT_B8G8R8A8_UNORM; sd.SampleDesc.Count = 1; sd.Usage = D3D11_USAGE_STAGING; sd.CPUAccessFlags = D3D11_CPU_ACCESS_READ;

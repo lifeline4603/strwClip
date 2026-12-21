@@ -46,8 +46,8 @@ boom! your clip should be in `Videos\strwClip`. if theres any issues please cont
 > [!IMPORTANT]
 > the installer isn't signed with a paid certificate, so windows might warn you about it. if you don't trust it, you can read the code and build it yourself.
 
-## it no work on nvidia
-I have an AMD card, so that's what this was made and tested on. recording on nvidia is in there, but it hasn't been tested on a real nvidia card yet. the editor, discord copies, library thumbnails and the size limit only work on AMD for now.
+## does it work on nvidia
+it should! everything is in there: recording, the editor, discord copies, thumbnails and the size limit. I have an AMD card though, so that's what I test on. if something breaks on your nvidia card, please tell me.
 
 intel graphics and laptops where the screen runs on the integrated GPU aren't supported, and neither is HDR.
 

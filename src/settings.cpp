@@ -433,7 +433,7 @@ void SettingsWindow::pageRecording(float x0, float& y, float cw) {
         label({ x0, y, 120, 32 }, L"CLIP SIZE LIMIT");
         pick(7, { 0, 20, 50, 100, 200, 300, 500, 1000 }, draft_.maxClipMB, [](int m) { return m ? std::to_wstring(m) + L" MB" : std::wstring(L"No limit"); });
         y += 38;
-        hint(x0 + 130, y, cw - 130, !can ? L"Needs an AMD GPU for now." : L"Bigger clips are compressed to fit once no game runs.");
+        hint(x0 + 130, y, cw - 130, !can ? L"Needs an AMD or NVIDIA GPU." : L"Bigger clips are compressed to fit once no game runs.");
         if (can && draft_.maxClipMB) hint(x0 + 130, y, cw - 130, L"The full-quality original goes to the Recycle Bin.", col::warn);
         y += 8;
         label({ x0, y, 120, 32 }, L"DISCORD COPY");

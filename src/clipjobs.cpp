@@ -177,6 +177,7 @@ bool ClipJobs::gameRunning() {
 }
 
 void ClipJobs::run() {
+    canCompress();
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
     std::unique_lock<std::mutex> lk(m_);

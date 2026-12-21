@@ -112,7 +112,7 @@ GPU encoders: the GPU's vendor picks one, and if it fails to start the other is 
 
 The log says which one runs (`[info] encoder: ...`).
 
-`build.sh` also builds the clip editor, `strwclip-edit.exe` (`src/editor.cpp`): `src/mp4read.cpp` reads the clip, `src/decoder.cpp` decodes on the GPU (AMF), `src/aacdec.cpp` decodes AAC with Windows' decoder, and the save reuses the app's encoder and MP4 writer.
+`build.sh` also builds the clip editor, `strwclip-edit.exe` (`src/editor.cpp`): `src/mp4read.cpp` reads the clip, `src/decoder.cpp` decodes on the GPU (AMF on AMD, `src/decoder_d3d11.cpp` with D3D11 video decoding on everything else), `src/aacdec.cpp` decodes AAC with Windows' decoder, and the save reuses the app's encoder and MP4 writer.
 
 The exe gets its icon and version info from `res/strwclip.rc` (`res/strwclip.ico` is made by `py tools/make_icon.py`).
 
@@ -135,8 +135,8 @@ cmake --build build --config Release
 - The same limit means the save blip can be heard in the "everything else" track of a *later* clip while one of your track apps (e.g. Discord) runs. Desktop mode never records it, and it never lands in the clip you just saved (it starts after the cut).
 - Monitors of the first GPU only; HDR isn't handled; exclusive fullscreen not tested yet
 - NVIDIA: built and partly tested on an AMD PC. The colour conversion was checked and the fallback works, but NVENC itself hasn't run on NVIDIA hardware yet. Laptops whose screen runs on the integrated GPU (NVIDIA Optimus) aren't supported, and Intel GPUs aren't either.
-- Discord copies, the clip size limit and library thumbnails also need an AMD GPU for now (the buttons are hidden on NVIDIA).
+- The editor, Discord copies, the clip size limit and thumbnails were tested on an AMD card with the decoder NVIDIA cards use, but not on NVIDIA hardware yet. They need a GPU that can decode the clip's codec.
 - The clip size limit only applies to clips saved while it's on, not older ones or copies from the editor.
-- Clip editor: decoding needs an AMD GPU for now (it says so on NVIDIA). While you drag the playhead it shows the nearest keyframe and the exact frame when you let go. A replaced clip isn't uploaded again if the original was already on Proton Drive.
+- Clip editor: while you drag the playhead it shows the nearest keyframe and the exact frame when you let go. A replaced clip isn't uploaded again if the original was already on Proton Drive.
 - Automatic updates: only installed copies update. Installing restarts strwClip, so the replay buffer starts empty. If the signing key is lost, copies already out there can't be updated automatically any more (they'd need a manual install of a build with a new key).
 - Upload: an interrupted upload starts over (the CLI can't resume). The CLI has no progress output, so the page shows elapsed time, not a percentage.
