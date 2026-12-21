@@ -1,0 +1,46 @@
+#include <winver.h>
+#include "../version.h"
+#include "setup_res.h"
+
+1 ICON "res/strwclip.ico"
+1 24 "src/setup/setup.manifest"
+
+#ifndef APP_EXE
+#define APP_EXE "strwclip.exe"
+#endif
+IDR_APP     RCDATA APP_EXE
+IDR_README  RCDATA "res/README.txt"
+IDR_PRIVACY RCDATA "PRIVACY.md"
+#ifndef EDITOR_EXE
+#define EDITOR_EXE "strwclip-edit.exe"
+#endif
+IDR_EDITOR  RCDATA EDITOR_EXE
+UPDWARN_WAV RCDATA "res/update_warning.wav"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     STRWCLIP_VERSION_NUM
+PRODUCTVERSION  STRWCLIP_VERSION_NUM
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName",      "Strawhat Fanclub"
+            VALUE "FileDescription",  "strwClip Setup"
+            VALUE "FileVersion",      STRWCLIP_VERSION
+            VALUE "InternalName",     "strwclip-setup"
+            VALUE "OriginalFilename", "strwClip-Setup.exe"
+            VALUE "ProductName",      "strwClip"
+            VALUE "ProductVersion",   STRWCLIP_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
